@@ -1,6 +1,8 @@
-# MDD–OXPHOS Multi-Omics Re-analysis — Analysis Scripts
+# Residual intergene correlation inflates false-positive pathway enrichment in MDD blood transcriptomes — Analysis Scripts
 
-Analysis pipeline for *"Reassessing oxidative phosphorylation associations in depression using public transcriptomic, methylomic and genetic data"* (retrospective exploratory re-analysis). This repository contains **only the analysis scripts** (31 R / Python pipelines) and this README; raw data and result tables are **not** distributed.
+Analysis code for *"Residual intergene correlation inflates false-positive pathway enrichment in major depressive disorder blood transcriptomes: a multi-cohort calibration study"* (Computational Biology and Chemistry, submitted). This repository contains the analysis scripts (31 R / Python pipelines), one frozen gene-set reference file and this README; raw data and result tables are **not** distributed.
+
+The same pipeline collection also backs the earlier exploratory release *"Reassessing oxidative phosphorylation associations in depression using public transcriptomic, methylomic and genetic data"*. The three external methylation pipelines written for that release (`methylation/GSE298549`, `methylation/GSE88890`, `methylation/GSE113725`) are retained unchanged but are not part of the present manuscript.
 
 All 31 pipelines were executed end-to-end on the author's workstation on 2026-10-21 (round-1 run-through: only run-blocking path/compatibility issues were fixed — no statistical model, threshold, gene set or result value was altered). For this public snapshot, every machine-specific absolute path in the scripts has been replaced by **placeholder roots** (see [Path configuration](#path-configuration)); after that normalisation a full syntax check of all 31 scripts was re-run. The scripts are archived analysis code: to re-run them you must edit the placeholder paths and supply the inputs described below.
 
@@ -51,34 +53,35 @@ Scripts follow `GSE<accession>__<tissue>_<modality>__<purpose>.<ext>` for single
 ├── cross_cohort/              ← cross-transcriptome targeted preranked OXPHOS validation
 ├── genetics/                  ← FUMA/MAGMA, SMR analyses
 ├── lookups/                   ← author-deposited result lookups (Erady DGE, Shen EWAS CpGs, DOT1L)
-└── figures/                   ← main-text figure reproduction (Figures 1–5)
+└── figures/                   ← main-text figure reproduction (Figures 1–4 of the present manuscript)
 ```
 
 ## Datasets and data acquisition
 
-| GSE | Modality / tissue | Analytic N | Manuscript | Raw data source |
+| GSE | Modality / tissue | Analytic N | Role in the present manuscript | Raw data source |
 |---|---|---|---|---|
-| GSE98793 | Blood microarray (GPL570) | 192 | §2.2, Table 1, Fig 1–2 | GEO series matrix |
-| GSE39653 | Blood microarray (GPL10558) | 45 | §2.1–2.4, Tables 1–3 | GEO series matrix / deposit |
-| GSE19738 | Blood microarray, basal only (GPL6848) | 67 | §2.1–2.4, Tables 1–3 | GEO series matrix |
-| GSE251778 | Blood RNA-seq (NovaSeq) | 169 | §2.1–2.6, Fig 1–4, Table 2 | GEO + author-processed count matrix (supplementary of the source paper) |
-| GSE61672 | Community blood microarray | 531 / 336 | §2.5, Table S2 | GEO series matrix |
-| GSE228702 | Blood 3′-RNA-seq, SAD × ELA | 160 | §2.5, Table S2 | GEO + supplementary |
-| GSE53987 | Brain microarray, HIP/BA46/STR | 32/34/32 | §2.2–2.3, Fig 3 | GEO series matrix |
-| GSE54563 | Brain microarray, ACC | 50 | §2.2–2.3, Fig 3 | GEO series matrix |
-| GSE80655 | Brain RNA-seq, AnCg/nAcc/DLPFC | 48/44/47 | §2.2–2.3, Fig 3 | GEO raw counts |
-| GSE251780 | Blood EPIC methylation (paired) | 147 | §2.6, Fig 4–5, Tables S6/S27 | GEO + author-processed matrix (supplementary) |
-| GSE298549 | Blood 450K, wLE (external) | 102 | Text S8, Table S28 | GEO (author-processed M-values) |
-| GSE88890 | Brain 450K, BA11/BA25 (external) | 75 spec. | Text S8, Table S28 | GEO series matrix + normalised betas |
-| GSE113725 | Blood 450K, depression history (external) | 194 | Text S8, Table S28 | GEO series matrix |
+| GSE98793 | Blood microarray (GPL570) | 192 | discovery cohort; §2.1–2.3, Table 1, Fig 3 | GEO series matrix |
+| GSE39653 | Blood microarray (GPL10558) | 45 | discovery cohort; §2.2, Table 1, Fig 3 | GEO series matrix / deposit |
+| GSE19738 | Blood microarray, basal only (GPL6848) | 67 | follow-up cohort; §2.2–2.5, Table 1, Fig 3, Fig 4A | GEO series matrix |
+| GSE251778 | Blood RNA-seq (NovaSeq) | 169 | follow-up cohort (source of the 147-participant DNAm subset); §2.2–2.6, Table 1, Fig 3, Fig 4 | GEO + author-processed count matrix (supplementary of the source paper) |
+| GSE61672 | Community blood microarray | 531 / 336 | peripheral anxiety boundary; §2.6 and §3.5 (supplementary) | GEO series matrix |
+| GSE228702 | Blood 3′-RNA-seq, SAD × ELA | 160 | peripheral anxiety boundary; §2.6 and §3.5 (supplementary) | GEO + supplementary |
+| GSE53987 | Brain microarray, HIP/BA46/STR | 32/34/32 | postmortem brain, HIP/BA46/STR; §2.2–2.3, Table 1, Fig 3 | GEO series matrix |
+| GSE54563 | Brain microarray, ACC | 50 | postmortem brain, ACC; §2.2–2.3, Table 1, Fig 3 | GEO series matrix |
+| GSE80655 | Brain RNA-seq, AnCg/nAcc/DLPFC | 48/44/47 | postmortem brain, AnCg/nAcc/DLPFC; §2.2–2.3, Table 1, Fig 3 | GEO raw counts |
+| GSE251780 | Blood EPIC methylation (paired) | 147 | paired EPIC methylation subset of GSE251778; §2.6, Table S8, Fig 4C | GEO + author-processed matrix (supplementary) |
+| GSE298549 | Blood 450K, wLE (external) | 102 | not analysed in the present manuscript (earlier release) | GEO (author-processed M-values) |
+| GSE88890 | Brain 450K, BA11/BA25 (external) | 75 spec. | not analysed in the present manuscript (earlier release) | GEO series matrix + normalised betas |
+| GSE113725 | Blood 450K, depression history (external) | 194 | not analysed in the present manuscript (earlier release) | GEO series matrix |
 
 All series matrices, count tables, manifests and normalised-beta files are public downloads from the NCBI GEO page of the respective accession (`https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE<accession>`); file names used by each script are given in the table below.
 
 ## Gene-set definition
 
-GO:0006119 is used in two annotation-derived versions:
-- **150-gene (primary, Supplementary Table S7b)**: 137 nuclear + 13 mitochondrial — used by Methods and Table 2.
-- **148-gene (frozen v3.22, sensitivity)**: `org.Hs.eg.db 3.22.0` — used by `blood/GSE251778/GSE251778__blood_rnaseq__weighted_camera_sensitivity.R` (non-primary sensitivity reconstruction, not a reported number). Version difference: S7b-only AFG1L/CHCHD10/COA6/NDUFA4/NIPSNAP2/TAFAZZIN; v3.22-only C2ORF69/COXFA4/ETFRF1/MTCH2.
+`GO:0006119` (oxidative phosphorylation) is defined once and used uniformly in the primary analyses:
+- **148-symbol canonical set, `org.Hs.eg.db` v3.22.0 (primary):** the definition used for every correlation-calibration test, permutation and power simulation, participant-level scoring synthesis and promoter methylation model. A frozen copy ships with this repository: [`data/gene_sets/GO0006119_official_148.tsv`](data/gene_sets/GO0006119_official_148.tsv) (columns `Gene` and `Mito`; 13 of the 148 entries carry `Mito = Yes`).
+- **150-symbol set (archived, superseded):** the earlier release's definition (137 nuclear + 13 mitochondrial). Scripts that still construct it are kept for traceability only; it produces none of the numbers reported in the present manuscript. The two sets differ by six symbols found only in the 150-set (AFG1L/CHCHD10/COA6/NDUFA4/NIPSNAP2/TAFAZZIN) and four found only in the v3.22.0 set (C2ORF69/COXFA4/ETFRF1/MTCH2).
+- **Structural sensitivity sets:** pseudogene- and non-structural-free MitoCarta3.0 Complexes I–V (100 subunits, 87 nuclear) and KEGG `hsa00190` (133 genes).
 
 ## Inputs / Outputs per pipeline
 
@@ -117,6 +120,13 @@ Inputs are listed as logical paths under `DATA_ROOT` (public GEO/supplementary d
 | 29 | `methylation/GSE251780/GSE251780__blood_methylation__promoter_v322_table_assembly.R` | outputs of #28 + `ARCHIVE_ROOT/outputs/manuscript_v6_12_optionB_2026-10-13/github_repository_draft/` | `methylation/github_repo_GSE251780/` |
 | 30 | `methylation/GSE298549/GSE298549__blood_methylation__weighted_life_events.R` | `WORK_ROOT/analysis_framework/GSE201016/data/{GSE298549_mval_MDD_cases.txt.gz,GSE298549_metadata.csv}` | `methylation/GSE298549/{results,figures,logs}` |
 | 31 | `methylation/GSE88890/GSE88890__brain_methylation__suicide_mdd.R` | `DATA_ROOT/GSE88890/{GSE88890_series_matrix.txt,GSE88890_normalisedBetas.csv,RAW/GPL13534_HumanMethylation450_15017482_v.1.1.csv.gz}` | `methylation/GSE88890/results_fixed/` |
+
+## Changelog (2026-12-10)
+
+- **Gene-set definition re-pointed to the present manuscript's primary set** (`GO:0006119`, `org.Hs.eg.db` v3.22.0, 148 canonical symbols), now shipped as [`data/gene_sets/GO0006119_official_148.tsv`](data/gene_sets/GO0006119_official_148.tsv).
+- **Stale wording removed**: the earlier 150-symbol definition is no longer labelled primary; it is documented as archived/superseded.
+- **Dataset table re-mapped** to the section, table and figure numbering of the present manuscript.
+- No script was modified in this update.
 
 ## Changelog (2026-10-21)
 
