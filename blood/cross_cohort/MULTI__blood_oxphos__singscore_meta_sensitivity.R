@@ -1,14 +1,5 @@
-# ==============================================================================
-# 11_blood_OXPHOS_strict_sensitivity_meta.R
-#
-# Public-data sensitivity analysis and cross-cohort integration of a fixed
-# oxidative-phosphorylation gene set (GO:0006119) in four MDD blood datasets.
-#
-# Primary evidence set: GSE98793, GSE39653, GSE19738.
-# Sensitivity-only cohort: GSE251778, because public GEO metadata omit the age,
-# BMI, RIN and blood-cell covariates used by the source publication and sex is
-# perfectly confounded with sequencing platform/library protocol.
-# ==============================================================================
+# Cross-cohort participant-level singscore scoring and REML/Hartung-Knapp meta-analysis.
+# Evaluates GO:0006119 and structural sensitivity sets across the four primary blood MDD cohorts.
 
 suppressPackageStartupMessages({
   library(data.table)

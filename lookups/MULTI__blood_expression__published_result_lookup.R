@@ -1,14 +1,4 @@
-# ==============================================================================
-# 07_validate_blood_results.R
-# PURPOSE: Reproducible cross-cohort validation of the two completed blood
-#          transcriptome analyses.  It does not call a gene/pathway "replicated"
-#          unless direction agrees and the validation cohort passes BH FDR < .05.
-# INPUT  : fixed all-gene tables and fixed GO-BP GSEA tables for GSE98793 and
-#          GSE39653.
-# OUTPUT : gene-level and pathway-level replication tables plus a text summary.
-# NOTE   : GO terms are highly redundant.  Counts of replicated GO terms must
-#          be interpreted as biological themes, not independent discoveries.
-# ==============================================================================
+# Compares gene-level and GO-BP discovery statistics across GSE98793 and GSE39653.
 
 suppressPackageStartupMessages(library(data.table))
 

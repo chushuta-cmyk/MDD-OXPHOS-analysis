@@ -1,29 +1,6 @@
-# =============================================================================
-# GSE80655 - FIXED pipeline copy (single integrated script)
-# Brain RNA-seq (MDD vs Control), Illumina HiSeq 2000 (GPL11154)
-# Regions: AnCg, DLPFC, nAcc; raw counts GRCh38.p13 (NCBI)
-#
-# Main modules (same structure as original 01_loader -> 04_quality_control):
-#   M0 setup -> M1 load counts + ID map -> M2 phenotype -> M3 QC plots
-#   -> M4 DESeq2 VST normalization -> M5 per-region DEA -> M6 Cohen's d
-#   -> M7 enrichment (per region) -> M8 visualization -> M9 MOFA export
-#
-# Fixes vs original:
-#   1. Removed dead duplicate code block in the region DEA loop
-#   2. DEG calls : adjusted P (padj < 0.05); no logFC cutoff (MDD effect small)
-#   3. Enrichment : run separately per brain region (was merged across regions),
-#                   using padj < 0.05 genes
-#   4. Phenotype : local series-matrix parsing first (no network dependency),
-#                  GEOquery as fallback
-#   5. Gene filter : at least 10 samples with >=1 count (standard DESeq2 pre-filter)
-#   6. MA plot : average expression computed per region (was whole-dataset)
-#   7. Batch note : design keeps ~ Diagnosis; add ~ Batch + Diagnosis if a
-#                   batch column exists in the metadata
-# =============================================================================
+# GSE80655 postmortem brain RNA-seq pipeline (GPL11154; ACC, DLPFC, nAcc; Ramaker et al., 2017).
+# Runs per-region differential expression and pathway enrichment from NCBI GRCh38.p13 counts.
 
-# -----------------------------------------------------------------------------
-# MODULE 0: SETUP
-# -----------------------------------------------------------------------------
 library(DESeq2)
 library(apeglm)
 library(AnnotationDbi)
@@ -72,7 +49,7 @@ dataset_dir <- file.path(OUTPUT_ROOT, "brain/GSE80655")
 output_dir <- file.path(dataset_dir, "results_fixed")
 dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
 
-# FIX: DEG significance threshold - adjusted P < 0.05, no logFC cutoff.
+# DEG significance threshold - adjusted P < 0.05, no logFC cutoff.
 PADJ_CUTOFF <- 0.05
 
 cat("=== GSE80655 FIXED pipeline started ===\n")
@@ -106,7 +83,7 @@ cat(sprintf("After dedup: %d unique gene symbols\n", nrow(final_matrix_unique)))
 # -----------------------------------------------------------------------------
 # MODULE 2: PHENOTYPE (local series matrix first, GEOquery fallback)
 # -----------------------------------------------------------------------------
-# FIX: parse the local series matrix (no network dependency).
+# parse the local series matrix (no network dependency).
 #      Sample title format: X1834_AnCg_C_SL31501 -> [subject]_[region]_[dx]_[lib]
 #      dx codes: C=Control, M=MDD, B=Bipolar, S=Schizophrenia
 metadata_loaded <- FALSE
@@ -174,7 +151,7 @@ if (!metadata_loaded) {
                                          "clinical diagnosis:ch1")]
   metadata_selected <- phenotype_selected[
     phenotype_selected$`clinical diagnosis:ch1` %in% c("Control", "Major Depression"), ]
-  # FIX: also keep the sample title so Brain_Region can be parsed later.
+  # also keep the sample title so Brain_Region can be parsed later.
   gsm_rownames <- rownames(metadata_selected)
   sample_metadata <- data.frame(
     GSM_ID = metadata_selected$geo_accession,
@@ -280,7 +257,7 @@ save_sci_plot(p_pca, "QC_PCA.tiff")
 # -----------------------------------------------------------------------------
 # MODULE 4: DESEQ2 NORMALIZATION (size factors + VST, blind)
 # -----------------------------------------------------------------------------
-# FIX: standard pre-filter - gene detected (>=1 count) in at least 10 samples.
+# standard pre-filter - gene detected (>=1 count) in at least 10 samples.
 if ("Batch" %in% colnames(sample_metadata_final)) {
   design_formula <- ~ Batch + Diagnosis
 } else {
@@ -313,9 +290,9 @@ save_sci_plot(p_pca_vst, "QC_PCA_VST.tiff")
 # -----------------------------------------------------------------------------
 # MODULE 5: PER-REGION DIFFERENTIAL EXPRESSION (DESeq2 + apeglm)
 # -----------------------------------------------------------------------------
-# FIX: single clean loop (removed the dead duplicate block from the original).
-# FIX: significance = padj < 0.05; no logFC cutoff.
-# FIX: keep the FULL per-region result for volcano / MA plots (all tested genes).
+# single clean loop (removed the dead duplicate block from the original).
+# significance = padj < 0.05; no logFC cutoff.
+# keep the FULL per-region result for volcano / MA plots (all tested genes).
 deg_results_by_region <- list()
 region_full_results <- list()
 cohens_d_by_region <- list()
@@ -352,7 +329,7 @@ for (region in regions) {
     lfcShrink(dds, coef = coef_name, type = "apeglm"),
     error = function(e) NULL) else NULL
 
-  # FIX: padj < 0.05 (was pvalue < 0.01); no logFC cutoff
+  # padj < 0.05 (was pvalue < 0.01); no logFC cutoff
   # Full table for plotting (all tested genes)
   res_full <- as.data.frame(res_raw) %>%
     tibble::rownames_to_column("GeneSymbol") %>%
@@ -407,7 +384,7 @@ write.csv(all_degs, file.path(output_dir, "GSE80655_MDD_vs_Control_BrainRegion_D
 # -----------------------------------------------------------------------------
 # MODULE 7: FUNCTIONAL ENRICHMENT - SEPARATELY PER REGION
 # -----------------------------------------------------------------------------
-# FIX: per-region enrichment (was merged across regions, which mixed signals).
+# per-region enrichment (was merged across regions, which mixed signals).
 enrich_region <- function(genes, region) {
   if (length(genes) < 10) {
     cat(sprintf("  %s: too few genes (<10) for enrichment, skipped.\n", region))
@@ -465,7 +442,7 @@ for (region in regions) {
 # -----------------------------------------------------------------------------
 # MODULE 8: VISUALIZATION (volcano + MA, ALL tested genes per region)
 # -----------------------------------------------------------------------------
-# FIX: plot the full gene distribution per region (grey = non-significant,
+# plot the full gene distribution per region (grey = non-significant,
 #      red = adj.P < 0.05), instead of only the few significant DEGs.
 for (region in regions) {
   full_res <- region_full_results[[region]]
@@ -496,7 +473,7 @@ for (region in regions) {
     theme(legend.position = "bottom")
   save_sci_plot(p, paste0("Volcano_", region, ".tiff"))
 
-  # FIX: MA plot with per-region average expression (was whole-dataset)
+  # MA plot with per-region average expression (was whole-dataset)
   region_vst <- vsd_matrix[, colnames(vsd_matrix) %in% regions_list[[region]], drop = FALSE]
   full_res$AveExpr <- rowMeans(region_vst)[match(full_res$GeneSymbol, rownames(region_vst))]
   ma_res <- full_res[is.finite(full_res$AveExpr) & is.finite(full_res$logFC), ]

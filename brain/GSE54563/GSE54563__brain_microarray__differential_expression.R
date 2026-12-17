@@ -1,38 +1,13 @@
-# =============================================================================
-# GSE54563 - FIXED pipeline copy
-# Brain transcriptomics (MDD vs Control), Illumina HumanHT-12 V3.0 (GPL6947)
-# Tissue: Anterior Cingulate Cortex (ACC); design: 25 MDD-Control matched pairs
-#
-# Reference (correct citation, GEO official): Chang LC et al.
-# PLoS One. 2014;9(3):e90980. PMID: 24608543
-#
-# Main modules (same structure as original scripts):
-#   M0 setup -> M1 phenotype -> M2 loading -> M3 NA removal -> M4 log2 check
-#   -> M5 expression filter -> M6 sample QC -> M7 paired limma DEA
-#   -> M8 DEG selection -> M9 annotation -> M10 dedup -> M11 paired Cohen's dz
-#   -> M12 enrichment -> M13 save results -> M14 MOFA export
-#
-# Fixes vs original:
-#   1. Filtering : unified rule - "log2 expression > 3 in >=10% of samples"
-#                  (old code had a bug: used '> 8' on possibly-log2 data;
-#                   two scripts used different thresholds)
-#   2. DEG calls : adjusted P (BH, adj.P.Val < 0.05); no logFC cutoff
-#   3. Annotation : illuminaHumanv3.db (matches GPL6947);
-#                  old post-analysis script wrongly used illuminaHumanv4.db
-#   4. Enrichment : uses adj.P < 0.05 genes (was raw P < 0.05)
-#   5. Citation : corrected to Chang et al. 2014
-# =============================================================================
+# GSE54563 postmortem brain microarray pipeline (GPL6947 ACC; 25 matched pairs; Chang et al., 2014).
+# Applies illuminaHumanv3.db probe annotation and paired limma differential expression models.
 
-# -----------------------------------------------------------------------------
-# MODULE 0: SETUP
-# -----------------------------------------------------------------------------
 library(data.table)
 library(dplyr)
 library(limma)
 library(matrixStats)
 library(ggplot2)
 library(AnnotationDbi)
-library(illuminaHumanv3.db)   # FIX: v3 db matches GPL6947 (HumanHT-12 V3.0)
+library(illuminaHumanv3.db)
 
 # --- Path configuration: EDIT these placeholder roots for your machine ----------
 DATA_ROOT    <- "<DATA_ROOT>"      # raw GEO / supplementary files (see README "Inputs")
@@ -55,7 +30,7 @@ series_file <- find_file(data_candidates)
 output_dir <- file.path(OUTPUT_ROOT, "brain/GSE54563/results_fixed")
 dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
 
-# FIX: enrichment now uses adjusted P < 0.05 genes (was raw P < 0.05)
+# enrichment now uses adjusted P < 0.05 genes (was raw P < 0.05)
 P_ADJ_CUTOFF <- 0.05
 
 # Publication-style plot saver (TIFF + PDF)
@@ -133,7 +108,7 @@ if (max_val > 50) {
 # -----------------------------------------------------------------------------
 # MODULE 5: LOW-EXPRESSION FILTER (unified rule)
 # -----------------------------------------------------------------------------
-# FIX: use the same rule as the MOFA script:
+# use the same rule as the MOFA script:
 #      keep probes with log2 expression > 3 (raw ~8) in >= 10% of samples.
 #      The old part1 script used 'rowSums(expr_clean > 8)' on possibly-log2
 #      data, which was an inconsistent / too strict threshold.
@@ -224,7 +199,7 @@ cat(sprintf("Mean |paired Cohen's dz|: %.4f\n", mean(abs(cohens_dz), na.rm = TRU
 # -----------------------------------------------------------------------------
 # MODULE 12: FUNCTIONAL ENRICHMENT (GO BP, KEGG, Reactome)
 # -----------------------------------------------------------------------------
-# FIX: use adj.P < 0.05 genes (was raw P < 0.05) to reduce false positives.
+# use adj.P < 0.05 genes (was raw P < 0.05) to reduce false positives.
 library(clusterProfiler)
 library(org.Hs.eg.db)
 library(ReactomePA)
@@ -245,7 +220,7 @@ if (length(genes) >= 10) {
     if (!is.null(go) && nrow(go) > 0) {
       write.csv(as.data.frame(go), file.path(output_dir, "GSE54563_GO_BP_Enrichment.csv"),
                 row.names = FALSE)
-      # FIX: restore enrichment plots (were missing in the fixed copy)
+      # restore enrichment plots (were missing in the fixed copy)
       save_sci_plot(dotplot(go, showCategory = 15),
                     file.path(output_dir, "GSE54563_GO_BP_Dotplot.tiff"))
       cat(sprintf("GO enriched terms: %d\n", nrow(go)))

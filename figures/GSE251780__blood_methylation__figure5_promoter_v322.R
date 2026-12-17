@@ -1,10 +1,5 @@
 #!/usr/bin/env Rscript
-
-# Re-export main-text Figure 5 from the formal v3.22.0 (v322) promoter results.
-# Scope: Figure 5 only. Inputs are the frozen v322 tables (GO:0006119 = 148 defined genes).
-# No models are refitted; this is display-only recomposition, mirroring the Figure 5
-# main figure-export script's Figure 5 block but reading the v322 formal data files.
-# PlanA (v3.21) promoter tables are retained unchanged as historical versions.
+# Plots paired GSE251780 promoter DNA methylation comparisons for GO:0006119 (148 symbols).
 
 suppressPackageStartupMessages({
   library(ggplot2)

@@ -1,17 +1,5 @@
 #!/usr/bin/env Rscript
-
-# GSE251780__blood_methylation__promoter_v322_table_assembly.R
-# Build the formal 14-row promoter result table from the two v3.22 GO primary
-# models (sex_adjusted, cell_adjusted_full) plus the twelve Plan A (v3.21)
-# carried-forward rows for the six non-GO gene sets.
-#
-# This script was newly created on 2026-10-20 as the reproducible assembly step.
-# It is NOT the original historical assembly script (none was located); it does
-# not refit any model and hard-codes no statistical values. All numbers come
-# from the four input files listed below.
-#
-# Sensitivity models (cell_adjusted_drop192, cell_adjusted_noEosino,
-# cell_adjusted_drop192_noEosino) are excluded by exact Model-name matching.
+# Assembles the multi-set GSE251780 promoter methylation summary table from exported model outputs.
 
 suppressPackageStartupMessages(library(utils))
 options(digits = 17)   # full-precision numeric output in write.table/format

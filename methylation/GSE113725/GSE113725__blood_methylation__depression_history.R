@@ -1,30 +1,5 @@
-# ==============================================================================
-# GSE113725__blood_methylation__depression_history.R (archived analysis copy)
-# ------------------------------------------------------------------------------
-# Dataset : GSE113725 - whole blood 450K DNA methylation, 194 samples
-#           100 with self-reported history of depression / 100 without
-#           (self-reported, NOT clinical MDD diagnosis - keep this caveat)
-# Platform: GPL13534 Illumina HumanMethylation450
-# Original: Crawford et al. 2018, Hum Mol Genet 27:2840 (PMID 29790996)
-#           -> 6 Sidak-significant DMRs, top = LTB4R2 exon1 (P=1.27e-14)
-# ------------------------------------------------------------------------------
-# Fixes vs old pipeline (see All_Pipelines_Evaluation_Report.md):
-#   [P0] Dataset was REJECTED as "insufficient power", but the real cause was
-#        a WRONG groupid fold. Official GEO groupid coding (from GSM pages):
-#           1 = depression history + inflammatory disorder history
-#           2 = depression history only
-#           3 = inflammatory disorder history only
-#           4 = healthy controls
-#        CORRECT depression contrast: {1,2} vs {3,4}
-#        (actual counts in this deposit: 98 depressed / 96 control = 194 total;
-#         GEO summary says 100/100 but only 194 samples are present)
-#   [P1] Now uses age + gender as covariates (available in characteristics).
-#   [P1] Explicit LTB4R2 (chr14 exon1) reproduction check.
-#   [P2] Single output dir: <project>/methylation/GSE113725/results_fixed/
-# Caveat : phenotype is SELF-REPORTED history; do not merge with clinical MDD
-#          cohorts without stating this.
-# Thresholds (user policy): adj.P < 0.05; no beta-diff cutoff.
-# ==============================================================================
+# Archived exploratory pipeline for GSE113725 whole-blood 450K methylation (Crawford et al., 2018).
+# Excluded from the CBAC manuscript.
 
 suppressPackageStartupMessages({
   library(data.table)
@@ -230,7 +205,7 @@ abline(h = -log10(0.05), lty = 2, col = "#2C7FB8")
 dev.off()
 
 # ==============================================================================
-# MODULE 4: ANNOTATION & LTB4R2 CHECK (reproduce the paper's top DMR)
+# MODULE 4: ANNOTATION & LTB4R2 CHECK 
 # ==============================================================================
 cat("\n===== MODULE 4: ANNOTATION & LTB4R2 CHECK =====\n")
 

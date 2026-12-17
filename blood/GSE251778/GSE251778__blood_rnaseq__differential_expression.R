@@ -1,14 +1,5 @@
-# ==============================================================================
-# GSE251778_pipeline_fixed.R
-# Whole-blood RNA-seq: MDD (n=80) vs control (n=89)
-# Primary question: does the independently observed blood OXPHOS signal
-# replicate in this cohort?  Analyses are overall and sex-stratified.
-#
-# Important design limitation: all male libraries are GPL20301/HiSeq and all
-# female libraries are GPL24676/NovaSeq.  Sex and platform are perfectly
-# confounded.  The overall ~ Sex + Group model controls their joint nuisance
-# effect, but it cannot identify a platform-independent sex effect.
-# ==============================================================================
+# GSE251778 leukocyte RNA-seq pipeline (80 MDD vs. 89 controls).
+# Note: all male libraries use GPL20301 (HiSeq 4000) and all female libraries use GPL24676 (NovaSeq 6000).
 
 suppressPackageStartupMessages({
   library(data.table)

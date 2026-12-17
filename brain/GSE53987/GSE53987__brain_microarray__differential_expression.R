@@ -1,27 +1,6 @@
-# =============================================================================
-# GSE53987 - FIXED pipeline copy
-# Brain transcriptomics (MDD vs Control), Affymetrix HG-U133 Plus 2.0 (GPL570)
-# Regions: Hippocampus, Pre-frontal Cortex BA46, Associative Striatum
-#
-# Main modules (same structure as original GSE53987_reorganized.r):
-#   M0 setup -> M1 loading -> M2 log2 check -> M3 quantile norm -> M4 filtering
-#   -> M5 phenotype -> M6 region DEA (limma) -> M7 annotation -> M8 gene dedup
-#   -> M9 WGCNA export -> M10 MOFA export -> M11 visualization
-#
-# Fixes vs original:
-#   1. Filtering : removed aggressive median / variance cutoffs;
-#                  mild expression filter (log2 > 3 in >=10% samples)
-#   2. DEG calls : adjusted P (BH, adj.P.Val < 0.05) instead of raw P < 0.01;
-#                  no logFC cutoff (MDD effects are small, keep all adj-sig genes)
-#   3. Dedup     : always keep probe with highest mean expression
-#                  (consistent across DEG, WGCNA and MOFA exports)
-#   4. Normalization : optional skip of quantile normalization when the
-#                  series matrix is already RMA-processed (GEO default)
-# =============================================================================
+# GSE53987 postmortem brain microarray pipeline (GPL570; hippocampus, BA46, striatum; Lanz et al., 2019).
+# Fits tetrad-blocked limma models adjusted for age, sex, PMI, and pH.
 
-# -----------------------------------------------------------------------------
-# MODULE 0: SETUP
-# -----------------------------------------------------------------------------
 library(stringr)
 library(limma)
 library(edgeR)
@@ -50,7 +29,7 @@ output_dir <- file.path(OUTPUT_ROOT, "brain/GSE53987/results_fixed")
 dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
 
 # Set to FALSE if the series matrix is already RMA-normalized (GEO default).
-# FIX: avoids double normalization of microarray data.
+# avoids double normalization of microarray data.
 QUANTILE_NORMALIZE <- FALSE
 
 cat("=== GSE53987 FIXED pipeline started ===\n")
@@ -73,7 +52,7 @@ cat(sprintf("Loaded expression matrix: %d probes x %d samples\n",
 # -----------------------------------------------------------------------------
 # MODULE 2: LOG2 TRANSFORMATION (auto-detect)
 # -----------------------------------------------------------------------------
-# FIX: only transform when data is clearly linear scale (max > 50).
+# only transform when data is clearly linear scale (max > 50).
 #      RMA-processed series matrices are usually already on log2 scale.
 if (max(expr_matrix, na.rm = TRUE) > 50) {
   expr_matrix <- log2(expr_matrix + 1)
@@ -85,7 +64,7 @@ if (max(expr_matrix, na.rm = TRUE) > 50) {
 # -----------------------------------------------------------------------------
 # MODULE 3: QUANTILE NORMALIZATION
 # -----------------------------------------------------------------------------
-# FIX: skip when data is already RMA-normalized to avoid double normalization.
+# skip when data is already RMA-normalized to avoid double normalization.
 if (QUANTILE_NORMALIZE) {
   cat("Running quantile normalization (between arrays)...\n")
   expr_matrix <- normalizeBetweenArrays(expr_matrix, method = "quantile")
@@ -139,7 +118,7 @@ brain_area[grepl("Associative_striatum", brain_area)] <- "Associative_striatum"
 brain_area[grepl("hippocampus", brain_area)] <- "hippocampus"
 
 # 5b. Tetrad ID from sample titles (format: "MDD_hip_10", "control_pfc_3", ...)
-# FIX: the original study (Lanz 2019) used a matched tetrad design; the trailing
+# the original study (Lanz 2019) used a matched tetrad design; the trailing
 #      number in the sample title identifies the tetrad, which we use as a
 #      blocking factor in the DEA model (recovers paired-study power).
 title_line <- grep("^!Sample_title", geo_lines, value = TRUE)
@@ -148,7 +127,7 @@ titles_kept <- all_titles[keep]
 tetrad_id <- suppressWarnings(as.numeric(sub(".*_([0-9]+)$", "\\1", titles_kept)))
 
 # 5c. Covariates from characteristics lines (age, gender, pmi, ph, rin)
-# FIX: the original study adjusted for age, sex, PMI, pH as covariates.
+# the original study adjusted for age, sex, PMI, pH as covariates.
 char_lines <- grep("^!Sample_characteristics_ch1", geo_lines, value = TRUE)
 extract_chars <- function(field) {
   hit <- NULL
@@ -227,7 +206,7 @@ for (region in regions) {
   region_meta <- sample_metadata[sample_metadata$Brain_Area == region, ]
   region_expr <- region_expr[, region_meta$GSM_ID, drop = FALSE]
 
-  # FIX: follow the original study (Lanz 2019) - matched tetrad design + covariates.
+  # follow the original study (Lanz 2019) - matched tetrad design + covariates.
   #      Model: Diagnosis + Age + PMI + pH + Tetrad (tetrad = blocking).
   region_meta$Diagnosis <- factor(region_meta$Diagnosis,
                                   levels = c("Control", "MDD"))
@@ -269,7 +248,7 @@ for (region in regions) {
   fit <- lmFit(region_expr, design)
   fit2 <- eBayes(fit)
 
-  # FIX: use adjusted P (BH) < 0.05 as the significance threshold.
+  # use adjusted P (BH) < 0.05 as the significance threshold.
   #      No logFC cutoff (MDD effect sizes are small).
   tt_all <- topTable(fit2, coef = "DiagnosisMDD", number = Inf, adjust.method = "fdr")
   tt_all$GeneSymbol <- rownames(tt_all)
@@ -366,7 +345,7 @@ cat("MOFA inputs saved to:", mofa_dir, "\n")
 
 # -----------------------------------------------------------------------------
 # MODULE 12: VISUALIZATION (volcano plots, base R, no external helper)
-# FIX: plot ALL tested probes per region (grey = non-significant, red = adj.P<0.05),
+# plot ALL tested probes per region (grey = non-significant, red = adj.P<0.05),
 #      so the volcano is a full distribution even when few genes are significant.
 # -----------------------------------------------------------------------------
 volcano_plot <- function(deg_df, region, file) {

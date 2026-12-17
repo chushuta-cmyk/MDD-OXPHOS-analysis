@@ -1,28 +1,5 @@
-# ==============================================================================
-# GSE98793_pipeline_fixed.R  (FIXED copy, 2026-09)
-# ------------------------------------------------------------------------------
-# Dataset : GSE98793 - whole blood transcriptome, MDD (n=128, 64 with GAD)
-#           vs Control (n=64), GPL570 Affymetrix HG-U133 Plus 2.0
-# Original: Leday et al. 2018, Transl Psychiatry 8:118 (PMID 28688579)
-# ------------------------------------------------------------------------------
-# Fixes vs old pipeline (see All_Pipelines_Evaluation_Report.md):
-#   [P0-1] Immune BH was applied to only 5 post-hoc selected cell types
-#          (double-dipping). NOW: BH over ALL deconvolution features.
-#   [P0-2] Method/report mismatch (manuscript: MCP-counter+Wilcoxon;
-#          old script: quanTIseq+xCell+Welch). NOW: MCP-counter as primary
-#          method (matching manuscript) + quanTIseq secondary, single output dir.
-#   [P1-1] Immune scores compared raw (no covariates). NOW: limma model
-#          ~ disease + age + gender + batch + anxiety.
-#   [P1-2] 64/128 MDD comorbid with GAD not separated. NOW: add GAD subgroup
-#          sensitivity analysis (MDD_noGAD vs Control).
-#   [P1-3] "medication sensitivity" is impossible (GEO has NO medication
-#          field). NOW: removed; noted in report.
-#   [P2-1] eBayes(fit2,...) referenced undefined fit2. NOW: fixed to fit.
-#   [P2-2] Results scattered over Desktop/Psychology_study/工程目录. NOW:
-#          single output dir: <project>/blood/GSE98793/results_fixed/
-# Thresholds (user policy): significance = adj.P/padj < 0.05; no logFC cutoff.
-# Module comments are in simple English. Main pipeline steps are kept.
-# ==============================================================================
+# GSE98793 whole-blood microarray pipeline (Affymetrix GPL570; 128 MDD vs. 64 controls; Leday et al., 2018).
+# Fits age-, sex-, and batch-adjusted limma models, GAD subgroup contrasts, and MCP-counter checks.
 
 suppressPackageStartupMessages({
   library(GEOquery)
@@ -51,7 +28,7 @@ data_dir     <- file.path(DATA_ROOT, "GSE98793/GSE98793_analysis")
 output_dir   <- file.path(OUTPUT_ROOT, "blood/GSE98793/results_fixed")
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
-PADJ_CUTOFF <- 0.05          # user policy: adj.P / padj < 0.05
+PADJ_CUTOFF <- 0.05
 LOGFC_CUT   <- NULL          # no logFC threshold (MDD effects are small)
 mcpcounter_genes_file <- file.path(project_root, "reference/MCPcounter/genes.txt")
 
@@ -162,7 +139,7 @@ if (nrow(design) != ncol(expr_clean)) stop("Design/expression sample count misma
 if (qr(design)$rank != ncol(design)) stop("Primary design matrix is rank deficient.")
 cat("  Design columns:", colnames(design), "\n")
 
-# --- 2.2 limma fit (FIX: old code called eBayes(fit2,...) with undefined fit2) -
+# --- 2.2 limma fit (old code called eBayes(fit2,...) with undefined fit2) -
 fit <- lmFit(expr_clean, design)
 fit <- eBayes(fit, trend = TRUE, robust = TRUE)
 deg_all <- topTable(fit, coef = "disease_groupMDD", number = Inf, adjust.method = "BH")
@@ -228,7 +205,7 @@ cat(sprintf("  Direct MDD-GAD vs MDD-noGAD DEGs adj.P<0.05: %d\n",
             sum(deg_gad_diff$adj.P.Val < PADJ_CUTOFF)))
 
 # ==============================================================================
-# MODULE 3: IMMUNE INFILTRATION  (CORE FIX: full-feature BH + covariate model)
+# MODULE 3: IMMUNE INFILTRATION  (CORE full-feature BH + covariate model)
 # ==============================================================================
 cat("\n===== MODULE 3: IMMUNE INFILTRATION (FIXED statistics) =====\n")
 

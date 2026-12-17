@@ -1,19 +1,5 @@
-# ==============================================================================
-# blood_GSE19738_pipeline.R
-# PURPOSE  : Add ONE new peripheral-blood MDD cohort (GSE19738) to the blood
-#            transcriptome layer. GSE19738 is Agilent GPL6848 whole blood from
-#            non-medicated MDD patients and controls, measured both at baseline
-#            and after ex-vivo LPS stimulation.  Primary validation uses ONLY
-#            the 33 MDD / 34 control basal samples.
-# INPUT    : none (downloads from GEO). Set geo_dir first.
-# OUTPUT   : unified_tables/unified_deg_table_GSE19738.tsv
-#            results/deg_GSE19738_<contrast>.csv
-# DEPENDS  : BiocManager: GEOquery, limma, oligo (or affy); data.table
-# NOTE     : Sample numbers on GEO: ~33 MDD / 34 control (verify on the GEO
-#            page before interpreting). This is a MICROARRAY dataset - no
-#            DESeq2; limma + eBayes on the normalized matrix from GEO.
-# USAGE    : Rscript GSE19738__blood_microarray__differential_expression.R [geo_dir]
-# ==============================================================================
+# GSE19738 basal whole-blood microarray pipeline (Agilent GPL6848).
+# Evaluates 33 MDD vs. 34 control unstimulated baseline samples using limma.
 
 suppressPackageStartupMessages({
   library(GEOquery)

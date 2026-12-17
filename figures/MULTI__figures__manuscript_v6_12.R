@@ -1,7 +1,5 @@
 #!/usr/bin/env Rscript
-
-# Recompose the v6.12 main figures from already-existing result tables.
-# This is a plotting-only script: it does not fit models or recalculate statistics.
+# Plots manuscript summary figures from precomputed output tables (display only; no model refits).
 
 suppressPackageStartupMessages({
   library(ggplot2)
@@ -85,7 +83,7 @@ copy_source <- function(source, name) {
   target
 }
 
-# Figure 1: uses the exact cohort table extracted from the v6.12 manuscript.
+# Figure 1: uses the exact cohort table extracted from the manuscript manuscript.
 cohorts <- read_tsv(file.path(real_out_dir, "figure_source_data", "Figure1_design_source.tsv"))
 get_cohort <- function(id) {
   x <- cohorts[cohorts$Dataset == id, , drop = FALSE]

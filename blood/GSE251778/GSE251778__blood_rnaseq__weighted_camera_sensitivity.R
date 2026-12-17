@@ -1,6 +1,5 @@
 #!/usr/bin/env Rscript
-# N2 Rebuild: GSE251778 weighted CAMERA/FRY from raw counts
-# Goal: reproduce historical blood_rnaseq.tsv numbers
+# GSE251778 weighted vs. unweighted voom CAMERA/FRY sensitivity pipeline.
 
 suppressPackageStartupMessages({
   library(data.table)

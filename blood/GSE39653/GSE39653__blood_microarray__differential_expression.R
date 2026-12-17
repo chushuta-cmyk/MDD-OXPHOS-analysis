@@ -1,21 +1,5 @@
-# ==============================================================================
-# GSE39653_pipeline_fixed.R  (FIXED copy, 2026-09)
-# ------------------------------------------------------------------------------
-# Dataset : GSE39653 - PBMC transcriptome, 53 samples = HC 24 / BD 8 / MDD 21
-#           GPL10558 Illumina HumanHT-12 V4.0
-# Original: Savitz et al. 2013, Brain Behav Immun 31:161-171 (PMID 23064081)
-# ------------------------------------------------------------------------------
-# Fixes vs old pipeline:
-#   [P0]  Bipolar (BD) samples (n=8) must be EXCLUDED -> analysis on 45 (21/24)
-#   [P1]  GEO provides no age/sex covariates for this deposited matrix; the
-#         model therefore uses diagnosis only and reports this limitation.
-#   [P1]  Old Step1 called eBayes(fit2,...) with undefined fit2 -> fixed to fit
-#   [P1]  Immune deconvolution method name must match installed package ->
-#         use immunedeconv::deconvolute(method="mcp_counter") + full-feature BH
-#   [P2]  Bad file name 'Step3_MechanismExploration.R .R' -> this fixed file
-#   [P2]  Output scattered -> single dir: <project>/blood/GSE39653/results_fixed/
-# Thresholds (user policy): adj.P/padj < 0.05; no logFC cutoff.
-# ==============================================================================
+# GSE39653 PBMC microarray pipeline (Illumina GPL10558; 21 MDD vs. 24 controls, BD excluded).
+# Fits unadjusted diagnosis-only limma models and MCP-counter cell-proxy sensitivity checks.
 
 suppressPackageStartupMessages({
   library(limma)
@@ -149,7 +133,7 @@ pheno_mdd_ctrl$Diagnosis <- factor(pheno_mdd_ctrl$Diagnosis, levels = c("Control
 design <- model.matrix(~ Diagnosis, data = pheno_mdd_ctrl)
 colnames(design) <- make.names(colnames(design))
 fit <- lmFit(gene_expr, design)
-fit <- eBayes(fit)                       # FIX: was eBayes(fit2,...)
+fit <- eBayes(fit)
 deg <- topTable(fit, coef = "DiagnosisMDD", number = Inf, adjust.method = "BH")
 deg$GeneSymbol <- rownames(deg)
 cat(sprintf("  DEGs adj.P < 0.05: %d\n", sum(deg$adj.P.Val < PADJ_CUTOFF)))
@@ -213,7 +197,7 @@ if (is.null(immune_res)) {
     left_join(pheno_mdd_ctrl[, c("Sample", "Diagnosis")], by = "Sample") %>%
     filter(!is.na(Diagnosis))
 
-  # FIX: BH over ALL cell types (full-feature, not post-hoc selection)
+  # BH over ALL cell types (full-feature, not post-hoc selection)
   stats <- immune_long %>%
     group_by(cell_type) %>%
     summarise(

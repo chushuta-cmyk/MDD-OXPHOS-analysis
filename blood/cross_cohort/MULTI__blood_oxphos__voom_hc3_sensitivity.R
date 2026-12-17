@@ -1,12 +1,5 @@
-# =============================================================================
-# Step 3.1 corrections (2026-10-04)
-# 1) GSE251778 CAMERA/FRY re-run with FULL voom object (weights), keep v$E
-#    unweighted results side-by-side
-# 2) GSE98793 nested models & GSE251780 paired models: OLS + hand-computed HC3
-# 3) Sample overlap check: are GSE251780 paired samples a subset of GSE251778?
-# 4) sessionInfo + corrected decision summary
-# Does NOT overwrite step3 outputs.
-# =============================================================================
+# Voom-weighted CAMERA/FRY checks (GSE251778) and OLS/HC3 sensitivity models (GSE98793, GSE251780).
+
 suppressPackageStartupMessages({library(limma); library(edgeR)})
 
 # --- Path configuration: EDIT these placeholder roots for your machine ----------

@@ -1,7 +1,5 @@
 #!/usr/bin/env Rscript
-# Recalculate Plan A promoter score with v3.22.0 GO:0006119 EntrezIDs
-# Preserves: beta matrix, sample labels, covariates, HC3 inference
-# Changes: GO gene set definition (v3.21=151 -> v3.22=148)
+# Recalculates GSE251780 promoter DNAm regressions using org.Hs.eg.db v3.22.0 GO:0006119 mappings.
 
 suppressPackageStartupMessages({
   library(data.table)

@@ -1,9 +1,7 @@
-# Author-Deposited Result Lookups
+# Auxiliary Lookup Scripts
 
 | Script | Role |
 |---|---|
-| `MULTI__blood_expression__published_result_lookup.R` | Validation against author-deposited blood DGE results (Erady et al.) |
-| `GSE251780__blood_methylation__shen_cpg_lookup.py` | Shen 2025 EWAS CpG crosscheck (external methylation candidates) |
-| `GSE251780__blood_methylation__dot1l_influence_audit.R` | DOT1L target audit |
-
-Inputs: author-deposited supplementary tables (not redistributed). Outputs: cross-check tables (e.g. Shen2025 crosscheck, Erady comparison).
+| `MULTI__blood_expression__published_result_lookup.R` | Compares discovery blood DE/GSEA outputs across `GSE98793` and `GSE39653` |
+| `GSE251780__blood_methylation__shen_cpg_lookup.py` | Extracts CpG overlap against published EWAS lookup tables |
+| `GSE251780__blood_methylation__dot1l_influence_audit.R` | Auxiliary single-locus influence diagnostic |

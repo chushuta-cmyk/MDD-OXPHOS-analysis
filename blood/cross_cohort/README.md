@@ -1,12 +1,9 @@
 # Blood Cross-Cohort Synthesis
 
-Cross-cohort OXPHOS analyses over the blood transcriptome datasets.
-
 | Script | Role |
 |---|---|
-| `MULTI__blood_oxphos__singscore_meta_sensitivity.R` | Fixed GO:0006119 sensitivity + cross-cohort integration (singscore + REML meta; GSE98793/GSE39653/GSE19738 primary; GSE251778 sensitivity-only) |
-| `MULTI__blood_oxphos__voom_hc3_sensitivity.R` | Step 3.1 corrections: GSE251778 CAMERA/FRY with full voom weights; GSE98793 nested models & GSE251780 paired models OLS+HC3; sample-overlap check |
-| `MULTI__oxphos__camera_fry_correlation_audit.R` | Microarray CAMERA audit (GSE98793/GSE39653/GSE19738) with GO:0006119 membership export |
-| `MULTI__blood_signatures__cell_proxy_validation.R` | Cell-proxy / signature validation across blood cohorts |
-
-Inputs: per-cohort expression matrices (see each GSE README). Outputs: Table 2 CAMERA/FRY values, blood meta, cell-marker sensitivity tables.
+| `MULTI__blood_oxphos__singscore_meta_sensitivity.R` | Within-cohort `singscore` regressions and REML/Hartung–Knapp meta-analysis |
+| `MULTI__blood_oxphos__singscore_sex_stratified.R` | Sex-stratified `singscore` sensitivity regressions |
+| `MULTI__blood_oxphos__voom_hc3_sensitivity.R` | `GSE251778` weighted `voom` CAMERA/FRY and paired `GSE251780` OLS/HC3 checks |
+| `MULTI__oxphos__camera_fry_correlation_audit.R` | Cross-cohort CAMERA and FRY intergene-correlation analysis |
+| `MULTI__blood_signatures__cell_proxy_validation.R` | MCP-counter cell-proxy sensitivity checks across blood cohorts |

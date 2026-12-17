@@ -1,15 +1,8 @@
 # Blood Transcriptome Analyses
 
-Six blood transcriptome datasets + one cross-cohort synthesis layer:
-
-| Directory | Dataset | Role |
-|---|---|---|
-| `GSE98793/` | Blood microarray (GPL570) | Discovery screen cohort 1 |
-| `GSE39653/` | Blood microarray (GPL10558) | Discovery screen cohort 2 |
-| `GSE19738/` | Blood microarray, basal only (GPL6848) | Third microarray cohort |
-| `GSE251778/` | Blood RNA-seq (NovaSeq) | RNA-seq follow-up; paired with GSE251780 |
-| `GSE61672/` | Community blood microarray | Anxiety boundary (GAD-7 / case-control) |
-| `GSE228702/` | Blood 3′-RNA-seq | Social anxiety × early-life adversity factorial |
-| `cross_cohort/` | — | Blood OXPHOS cross-cohort synthesis (CAMERA/FRY, singscore meta, HC3, cell-proxy) |
-
-Each dataset README lists its scripts with inputs and outputs.
+- `GSE98793/` — Discovery whole-blood microarray (`GPL570`)
+- `GSE39653/` — Discovery PBMC microarray (`GPL10558`)
+- `GSE19738/` — Follow-up basal whole-blood microarray (`GPL6848`, Agilent 4x44K)
+- `GSE251778/` — Follow-up leukocyte RNA-seq (`GPL20301` HiSeq 4000 / `GPL24676` NovaSeq 6000)
+- `GSE61672/`, `GSE228702/` — Peripheral anxiety and early-adversity boundary cohorts
+- `cross_cohort/` — Cross-cohort pathway calibration, `singscore` meta-analysis, HC3, and cell-proxy scripts

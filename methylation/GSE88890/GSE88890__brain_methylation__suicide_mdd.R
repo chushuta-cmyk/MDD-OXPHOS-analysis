@@ -1,29 +1,5 @@
-# ==============================================================================
-# GSE88890__brain_methylation__suicide_mdd.R (archived analysis copy)
-# ------------------------------------------------------------------------------
-# Dataset : GSE88890 - POST-MORTEM BRAIN 450K DNA methylation
-#           BA11 (n=40) + BA25 (n=35) from MDD suicide cases (37) and
-#           non-psychiatric sudden death controls (38). 75 samples, 58M/17F.
-# Platform: GPL13534 Illumina HumanMethylation450
-# Original: Murphy et al. 2017, Transl Psychiatry 7:e989
-#           (PSORS1C3 upstream DMR, chr6 MHC, validated by pyrosequencing)
-# NOTE     : This dataset is BRAIN METHYLATION. It belongs under methylation/,
-#           not blood/. Directory relocation is recommended.
-# ------------------------------------------------------------------------------
-# Fixes vs old pipeline (see All_Pipelines_Evaluation_Report.md):
-#   [P0] PSEUDO-REPLICATION: the same subject contributes BA11 AND BA25, old
-#        code treated them as independent. NOW:
-#          (a) main model: limma with duplicateCorrelation(block=Subject);
-#          (b) per-region models: BA11 and BA25 tested separately;
-#          (c) never pool regions as independent samples.
-#   [P1] Old 01_main_analysis.R had a typo ('s1·trsplit') and could not run.
-#        NOW: rewritten cleanly in modules.
-#   [P1] Old result = 1 DMP (cg18100887, chr17, no gene) vs README "14 DMP"
-#        vs paper PSORS1C3. NOW: explicit PSORS1C3 / chr6 MHC check.
-#   [P2] Region parsed from tissue field; Subject ID parsed from sample title
-#        ("184_BA25" -> subject 184). Gender + Age used as covariates.
-# Thresholds (user policy): adj.P < 0.05; no beta-diff cutoff.
-# ==============================================================================
+# Archived exploratory pipeline for GSE88890 postmortem brain 450K methylation (Murphy et al., 2017).
+# Excluded from the CBAC manuscript.
 
 suppressPackageStartupMessages({
   library(data.table)
@@ -103,7 +79,7 @@ gender     <- extract_field(sm[["Sample_characteristics_ch1"]], "gender")
 cat("  Raw groupid counts:\n"); print(table(groupid, useNA = "ifany"))
 cat("  Raw region counts:\n");  print(table(sub(".*_", "", title_vals)))
 
-# Subject ID: from title "184_BA25" -> 184  (FIX: enables blocking by subject)
+# Subject ID: from title "184_BA25" -> 184  (enables blocking by subject)
 subject_id <- sub("_.*", "", title_vals)
 region     <- sub(".*_", "", title_vals)
 region     <- ifelse(grepl("11", region), "BA11", ifelse(grepl("25", region), "BA25", region))
@@ -118,7 +94,7 @@ pheno <- data.frame(
   Age       = age,
   stringsAsFactors = FALSE
 )
-# --- 1.15 Sentrix position -> GSM mapping (FIX: column-name alignment) ----------
+# --- 1.15 Sentrix position -> GSM mapping (column-name alignment) ----------
 # normalisedBetas.csv columns are named by SENTRIX POSITION (e.g.
 # "9283265107_R01C02"), NOT by GSM. GEO stores the Sentrix position in the
 # Sample_description field of the series matrix - use it to map columns.
@@ -213,7 +189,7 @@ cat(sprintf("  450K annotation: %s\n",
             if (is.null(ann)) "not available" else paste(nrow(ann), "probes")))
 
 # ==============================================================================
-# MODULE 2: QC & DMP ANALYSIS (FIX: block by Subject, per-region models)
+# MODULE 2: QC & DMP ANALYSIS (block by Subject, per-region models)
 # ==============================================================================
 cat("\n===== MODULE 2: DMP ANALYSIS =====\n")
 
@@ -322,14 +298,11 @@ if (!is.null(ann)) {
 }
 
 # ==============================================================================
-# MODULE 3.5: P-VALUE DIAGNOSTICS (why adj.P<0.05 may be zero - check reality)
 # ==============================================================================
 # Context: 40 subjects / 75 samples vs ~416k probes. Single-CpG BH across the
 # genome needs P < ~1e-7, which n=40 post-mortem samples cannot usually reach.
 # The original paper (Murphy et al. 2017, Transl Psychiatry) did NOT use single-
 # CpG BH either - it used Bumphunter DMR analysis (PSORS1C3 DMR, 13 CpGs,
-# Sidak P = 8.02e-6) and a later re-analysis (IJNP 2023) reported uncorrected
-# P<0.01 CpGs (BA11: 3177, BA25: 1304). So zero adj.P<0.05 DMPs is expected
 # here and NOT a data-alignment failure. These diagnostics verify that.
 cat("\n===== MODULE 3.5: P-VALUE DIAGNOSTICS =====\n")
 
